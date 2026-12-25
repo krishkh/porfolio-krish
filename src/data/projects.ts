@@ -99,24 +99,51 @@ export const projects: ProjectDetail[] = [
     images: [{ url: "/projects/blosical.png", type: "desktop" }],
   },
   {
+    id: 13,
+    title: "CrawlnStalk",
+    description:
+      "A website change tracker that checks pages, PDFs and whole sites on your schedule and shows exactly what changed.",
+    imageUrl: "/projects/crawlnstalk.png",
+    link: "https://stalk-web-iota.vercel.app/",
+    projectOverview:
+      "CrawlnStalk watches the pages you care about so you don't have to keep refreshing them. Track a price, a restock or a deadline: pick a page, PDF or whole site, choose a region if only part of it matters, and set how often to check. Changes appear as inline text diffs and before/after screenshot comparisons, with searchable history, a check timeline, CSV export and email notifications. The React frontend talks to a Go API with background workers, PostgreSQL and S3 screenshot storage.",
+    problemStatement:
+      "Prices drop, stock returns and deadlines move without notice. Refreshing pages by hand is tedious and easy to forget, and even when something does change it is hard to spot what is different.",
+    myRole: [
+      "Product design",
+      "Frontend development (React, Vite)",
+      "Backend development (Go)",
+      "Crawler & background job design",
+      "Database modeling (PostgreSQL)",
+      "CI/CD & deployment",
+    ],
+    images: [
+      { url: "/projects/crawlnstalk.png", type: "desktop" },
+      { url: "/projects/crawlnstalk-mobile.png", type: "mobile" },
+    ],
+  },
+  {
     id: 2,
     title: "Mi Amor",
     description:
-      "A relationship-focused platform to make unofficial relationships official.",
+      "A playful certificate maker for relationships, situationships and breakups, shareable as a link or image.",
     imageUrl: "/projects/mi-amor.png",
-    link: "https://mi-amor-green.vercel.app/",
+    link: "https://mi-amor-sandy.vercel.app/",
     projectOverview:
-      "Mi Amor is a relationship-centric web platform designed for couples who are already emotionally connected but not officially committed. Instead of traditional dating mechanics, the app focuses on mutual acknowledgment, emotional clarity, and formalizing an existing bond in a private and meaningful way.",
+      "Mi Amor turns your relationship status into paperwork. Pick a situationship, relationship or breakup certificate, add two names and watch the live preview update, then share it as a link or download it as an image. There are no accounts or database: certificate details live in the URL, and each shared link gets its own personalised social preview. Built with Astro and deployed on Vercel.",
     problemStatement:
-      "Many people are emotionally involved but lack clarity or acknowledgment in their relationships. A platform is needed to help couples define, affirm, and validate their connection without the noise of conventional dating apps.",
+      "Putting a label on things is awkward. A certificate worth sending to the group chat makes the question easier to ask, or lets you make the lack of an answer official, without signing up for anything.",
     myRole: [
-      "Product concept definition",
-      "User research",
-      "Relationship flow design",
-      "Design system creation",
+      "Product concept & scoping",
       "UI/UX design",
+      "Frontend development (Astro, TypeScript)",
+      "Dynamic Open Graph image generation",
+      "Analytics integration",
     ],
-    images: [{ url: "/projects/mi-amor.png", type: "mobile" }],
+    images: [
+      { url: "/projects/mi-amor.png", type: "desktop" },
+      { url: "/projects/mi-amor-mobile.png", type: "mobile" },
+    ],
   },
   {
     id: 3,
