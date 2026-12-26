@@ -1,32 +1,80 @@
-export interface ProjectImage {
-  url: string;
-  type: "mobile" | "desktop";
+export interface Shot {
+  src: string;
+  /** Intrinsic pixel size. The page renders at this ratio and never crops. */
+  width: number;
+  height: number;
+  alt: string;
+  frame: "browser" | "phone";
+  /** Address shown in the browser frame. */
+  address?: string;
+}
+
+export interface Figure {
+  shots: Shot[];
+  caption: string;
+}
+
+export interface Section {
+  heading: string;
+  body: string[];
+  figure?: Figure;
 }
 
 export interface ProjectDetail {
   id: number;
   title: string;
   description: string;
+  /** Cover image for the card on /work. */
   imageUrl: string;
+  /** Empty when there is nothing public to visit. */
   link: string;
-  projectOverview?: string;
-  problemStatement?: string;
-  myRole?: string[];
-  images?: ProjectImage[];
+  linkLabel?: string;
+  /** Background colour behind this project's screenshots. */
+  tone: string;
+  myRole: string[];
+  stack?: string[];
+  hero: Figure;
+  story: Section[];
 }
+
+const wide = (
+  src: string,
+  width: number,
+  height: number,
+  alt: string,
+  address?: string,
+): Shot => ({
+  src: `/projects/${src}`,
+  width,
+  height,
+  alt,
+  address,
+  frame: "browser",
+});
+
+const phone = (
+  src: string,
+  width: number,
+  height: number,
+  alt: string,
+): Shot => ({
+  src: `/projects/${src}`,
+  width,
+  height,
+  alt,
+  frame: "phone",
+});
 
 export const projects: ProjectDetail[] = [
   {
     id: 1,
     title: "Never Forget",
     description:
-      "A self-help app that listens to you and preserves your memories so nothing important is ever lost.",
+      "Quick voice notes, transcribed and summarised, for people who find it hard to hold on to things.",
     imageUrl: "/projects/neverForget.png",
     link: "https://github.com/sooraj002/neverforget",
-    projectOverview:
-      "Never Forget is a self-help and memory-assistance application designed to act as a personal memory companion. The app continuously listens (with user consent), captures important moments, thoughts, and conversations, and organizes them into meaningful memories. It helps users reflect, recall past experiences, and maintain emotional clarity over time.",
-    problemStatement:
-      "People forget meaningful moments, thoughts, and emotions over time, which can impact mental well-being and self-reflection. A system is needed to preserve personal memories effortlessly without relying on manual input.",
+    linkLabel: "View on GitHub",
+    tone: "#3b3360",
     myRole: [
       "Product ideation",
       "User research",
@@ -34,19 +82,42 @@ export const projects: ProjectDetail[] = [
       "System flow design",
       "UI/UX design",
     ],
-    images: [{ url: "/projects/neverForget.png", type: "mobile" }],
+    stack: ["React Native", "Node.js", "OpenAI Whisper", "Google Gemini"],
+    hero: {
+      shots: [
+        wide("never-forget/site.jpg", 1778, 1125, "Never Forget website introducing the app next to a phone mock-up", "never-forget-xi.vercel.app"),
+      ],
+      caption: "The open-source project site.",
+    },
+    story: [
+      {
+        heading: "The problem",
+        body: [
+          "Thoughts, instructions and small moments slip away, and writing them down takes exactly the attention that is missing. That is a daily reality for many people living with dementia, ADHD or other memory difficulties.",
+        ],
+      },
+      {
+        heading: "The idea",
+        body: [
+          "Make capture a single tap. A short recording is uploaded in the background, transcribed with Whisper and summarised with Gemini, so it can be read back later without replaying any audio.",
+          "The design favours large type, high contrast and few choices, so nobody has to work out where they are.",
+        ],
+        figure: {
+          shots: [phone("neverForget.png", 492, 971, "Your Memories screen listing summarised recordings by date and time")],
+          caption: "The memories list: date, time, processing status and a one-line summary.",
+        },
+      },
+    ],
   },
   {
     id: 10,
     title: "Eclipse Intel",
     description:
-      "A full-stack cyber threat intelligence platform that aggregates ransomware data, dark web activity, and exposed credentials with AI-powered analysis.",
+      "A threat intelligence platform that pulls ransomware, dark web and exposed credential data into one place, with AI-assisted analysis.",
     imageUrl: "/projects/eclipse-intel.png",
     link: "/projects/nda",
-    projectOverview:
-      "Eclipse Intel is a threat intelligence aggregation platform that centralizes ransomware victim data, dark web forum posts, and exposed credentials into a single dashboard. It has multiple data sources. The platform uses AI to analyze trends, detect potential compromises, and provide actionable insights to security teams before breaches become public.",
-    problemStatement:
-      "Organizations face increasing threats from ransomware groups and dark web actors, but intelligence is fragmented across scattered sources, visibility is limited, and monitoring is manual and reactive. A centralized platform is needed to aggregate threat data, detect compromises proactively, and deliver actionable insights before breaches become public.",
+    linkLabel: "Why details are limited",
+    tone: "#16301f",
     myRole: [
       "Full-stack development",
       "System architecture design",
@@ -55,17 +126,38 @@ export const projects: ProjectDetail[] = [
       "AI integration (LangChain/LangGraph)",
       "Database modeling",
     ],
-    images: [{ url: "/projects/eclipse-intel.png", type: "desktop" }],
+    stack: ["LangChain", "LangGraph"],
+    hero: {
+      shots: [
+        wide("eclipse-intel.png", 1919, 970, "Eclipse Intel dashboard with attack totals, activity comparison chart and a personalised victim feed"),
+      ],
+      caption: "The dashboard: what changed this month, who is active and who is being targeted.",
+    },
+    story: [
+      {
+        heading: "The problem",
+        body: [
+          "Intelligence on ransomware groups and dark web actors is scattered across many sources. Security teams end up checking them by hand, and tend to learn about a compromise after it is already public.",
+        ],
+      },
+      {
+        heading: "The approach",
+        body: [
+          "Eclipse Intel collects ransomware victim data, forum posts and exposed credentials from multiple sources into a single dashboard.",
+          "The overview answers the first questions an analyst asks: how many attacks, which group, which sector, which country, and how that compares with the previous period. AI analysis on top helps surface trends and likely compromises earlier.",
+        ],
+      },
+    ],
   },
   {
     id: 11,
-    title: "Eclipse Intel — Landing Page",
+    title: "Eclipse Intel Landing Page",
     description:
-      "A premium marketing website showcasing Eclipse Intel's cybersecurity threat intelligence platform with interactive 3D globe and animations.",
+      "The marketing site for Eclipse Intel, with an interactive 3D globe, animated storytelling and a CMS-backed blog.",
     imageUrl: "/projects/eclipse-landing.png",
     link: "https://eclipseintel.com",
-    projectOverview:
-      "Built a high-performance cybersecurity marketing platform using Next.js, Three.js, GSAP, and Sanity CMS. The website showcases Eclipse Intel's threat intelligence capabilities through interactive 3D visualizations, animated storytelling sections, live statistics, and a CMS-powered blog while maintaining strong performance across desktop and mobile devices.",
+    linkLabel: "Visit eclipseintel.com",
+    tone: "#0c2b33",
     myRole: [
       "Frontend development (Next.js 16)",
       "Animation system design (Framer Motion, GSAP)",
@@ -73,19 +165,55 @@ export const projects: ProjectDetail[] = [
       "Sanity CMS integration",
       "Responsive implementation",
     ],
-    images: [{ url: "/projects/eclipse-landing.png", type: "desktop" }],
+    stack: ["Next.js", "Three.js", "GSAP", "Framer Motion", "Sanity"],
+    hero: {
+      shots: [
+        wide("eclipse-landing/hero.jpg", 1778, 1125, "Eclipse Intel hero with a dotted 3D globe behind the headline", "eclipseintel.com"),
+      ],
+      caption: "The opening screen, built around the 3D globe.",
+    },
+    story: [
+      {
+        heading: "The brief",
+        body: [
+          "Threat intelligence is abstract. The site had to make a data product feel tangible to security teams while staying fast on desktop and mobile.",
+        ],
+      },
+      {
+        heading: "Showing the product",
+        body: [
+          "After the hero, the story moves to the dashboard itself, so visitors see what they would actually be working in.",
+        ],
+        figure: {
+          shots: [
+            wide("eclipse-landing.png", 1915, 962, "Section headed See Emerging Cyber Threats Before They Strike with layered dashboard screens", "eclipseintel.com"),
+          ],
+          caption: "Layered product screens beside the core promise.",
+        },
+      },
+      {
+        heading: "Explaining the platform",
+        body: [
+          "The capabilities are laid out as one uneven grid, so they read as parts of a single system. A CMS-powered blog runs on Sanity.",
+        ],
+        figure: {
+          shots: [
+            wide("eclipse-landing/features.jpg", 1778, 1125, "Platform features grid covering AI analyst, supply chain, ransomware, dark web, credential and threat actor intelligence", "eclipseintel.com"),
+          ],
+          caption: "The platform features grid.",
+        },
+      },
+    ],
   },
   {
     id: 12,
     title: "Blosical",
     description:
-      "A zero-fee e-commerce platform for independent artists to sell music, merchandise, and experiences directly to fans with instant Stripe payouts.",
-    imageUrl: "/projects/blosical.png",
-    link: "/projects/blosical",
-    projectOverview:
-      "Blosical is a premiere storefront platform designed specifically for independent artists. It enables musicians to sell digital releases, physical merchandise, event tickets, and custom experiences directly to their audience—without intermediary fees or revenue cuts. Artists get 100% of their revenue with instant payouts via Stripe within 24 hours. The platform includes customizable landing pages, comprehensive analytics (page views, CTR, referrers), product management for digital and physical goods, order tracking, and social link integration.",
-    problemStatement:
-      "Independent artists struggle to monetize their work through streaming platforms and traditional marketplaces that take significant revenue cuts. Existing solutions fragment artist presence across multiple platforms, lack customization, impose high fees, and delay payouts. Artists need a unified, professional storefront that gives them complete control over pricing, presentation, and earnings while building direct fan relationships.",
+      "A home for independent artists: every song gets its own project, and every artist gets a storefront to sell from.",
+    imageUrl: "/projects/blosical/home.jpg",
+    link: "https://blosical.com",
+    linkLabel: "Visit blosical.com",
+    tone: "#3f0a3c",
     myRole: [
       "Full-stack development",
       "Frontend architecture",
@@ -96,7 +224,59 @@ export const projects: ProjectDetail[] = [
       "Landing page builder",
       "Product & order management systems",
     ],
-    images: [{ url: "/projects/blosical.png", type: "desktop" }],
+    stack: ["Next.js", "React", "TypeScript", "Express", "Prisma", "Redis", "Stripe"],
+    hero: {
+      shots: [
+        wide("blosical/home.jpg", 1778, 1125, "Blosical home page reading Store, Share and Sell Your Music like Majors above a vinyl record", "blosical.com"),
+      ],
+      caption: "blosical.com opens on a record that plays as you scroll.",
+    },
+    story: [
+      {
+        heading: "The problem",
+        body: [
+          "A song is a small company. It has founders, a deal between them, a shared drive and a ledger, and usually none of it is written down.",
+          "Lyrics sit in a notes app, mixes in drive links, agreements in email threads, and merch and tickets on separate platforms again.",
+        ],
+      },
+      {
+        heading: "A project for every song",
+        body: [
+          "Blosical follows a track through four stages: write it, build it, own it, pitch it. Lyrics and voice memos, stems and versions, splits and agreements, then metadata, ISRCs and royalties all stay with the song they belong to.",
+        ],
+        figure: {
+          shots: [
+            wide("blosical/write.jpg", 1778, 1125, "Write it chapter showing a draft song with tagged hook, voice note and bar", "blosical.com"),
+          ],
+          caption: "Chapter one: lyrics and the melody, captured side by side.",
+        },
+      },
+      {
+        heading: "A storefront for the fans",
+        body: [
+          "On store.blosical.com an artist claims a page, arranges its sections and sells music, digital exclusives, merch and tickets from one link, with a fan community alongside.",
+        ],
+        figure: {
+          shots: [
+            wide("blosical/store.jpg", 1778, 1125, "Storefront page reading Give your fans one place to find everything, above a phone preview", "store.blosical.com"),
+            wide("blosical/sell.jpg", 1778, 1125, "Cards for music, tickets, merch and links connected to the Blosical mark", "store.blosical.com"),
+          ],
+          caption: "The storefront pitch, and what can be sold through it.",
+        },
+      },
+      {
+        heading: "Running the business",
+        body: [
+          "Behind the storefront is a dashboard for products, orders, revenue and page views, with Stripe handling payments and Shippo handling shipping.",
+        ],
+        figure: {
+          shots: [
+            wide("blosical/dashboard.jpg", 1778, 1125, "Storefront dashboard preview showing products, orders, revenue and page views", "store.blosical.com"),
+          ],
+          caption: "The artist dashboard, as previewed on the storefront site.",
+        },
+      },
+    ],
   },
   {
     id: 13,
@@ -105,10 +285,8 @@ export const projects: ProjectDetail[] = [
       "A website change tracker that checks pages, PDFs and whole sites on your schedule and shows exactly what changed.",
     imageUrl: "/projects/crawlnstalk.png",
     link: "https://stalk-web-iota.vercel.app/",
-    projectOverview:
-      "CrawlnStalk watches the pages you care about so you don't have to keep refreshing them. Track a price, a restock or a deadline: pick a page, PDF or whole site, choose a region if only part of it matters, and set how often to check. Changes appear as inline text diffs and before/after screenshot comparisons, with searchable history, a check timeline, CSV export and email notifications. The React frontend talks to a Go API with background workers, PostgreSQL and S3 screenshot storage.",
-    problemStatement:
-      "Prices drop, stock returns and deadlines move without notice. Refreshing pages by hand is tedious and easy to forget, and even when something does change it is hard to spot what is different.",
+    linkLabel: "Open CrawlnStalk",
+    tone: "#10246b",
     myRole: [
       "Product design",
       "Frontend development (React, Vite)",
@@ -117,9 +295,37 @@ export const projects: ProjectDetail[] = [
       "Database modeling (PostgreSQL)",
       "CI/CD & deployment",
     ],
-    images: [
-      { url: "/projects/crawlnstalk.png", type: "desktop" },
-      { url: "/projects/crawlnstalk-mobile.png", type: "mobile" },
+    stack: ["React", "Vite", "Go", "PostgreSQL", "S3", "Docker"],
+    hero: {
+      shots: [
+        wide("crawlnstalk.png", 1900, 980, "CrawlnStalk landing page reading Catch changes without the refresh, with an example price drop", "stalk-web-iota.vercel.app"),
+      ],
+      caption: "Paste a URL to start tracking it.",
+    },
+    story: [
+      {
+        heading: "The problem",
+        body: [
+          "Prices drop, stock returns and deadlines move without notice. Refreshing by hand is tedious, and when a page does change it is hard to spot what is different.",
+        ],
+      },
+      {
+        heading: "Watching a page",
+        body: [
+          "Pick a page, a PDF or a whole site, narrow it to the region that matters, and choose how often to check. Pages that need JavaScript can be rendered in a real browser first.",
+          "Changes show up as inline text diffs and before-and-after screenshots, with searchable history, a check timeline, CSV export and email notifications.",
+        ],
+        figure: {
+          shots: [phone("crawlnstalk-mobile.png", 390, 844, "CrawlnStalk on a phone with the URL field and an example change card")],
+          caption: "The landing page on a phone.",
+        },
+      },
+      {
+        heading: "Under the hood",
+        body: [
+          "A React front end talks to a Go API. Background workers schedule and run the checks, PostgreSQL holds monitors and history, and screenshots can be kept in private S3 storage.",
+        ],
+      },
     ],
   },
   {
@@ -127,12 +333,10 @@ export const projects: ProjectDetail[] = [
     title: "Mi Amor",
     description:
       "A playful certificate maker for relationships, situationships and breakups, shareable as a link or image.",
-    imageUrl: "/projects/mi-amor.png",
+    imageUrl: "/projects/mi-amor/home.jpg",
     link: "https://mi-amor-sandy.vercel.app/",
-    projectOverview:
-      "Mi Amor turns your relationship status into paperwork. Pick a situationship, relationship or breakup certificate, add two names and watch the live preview update, then share it as a link or download it as an image. There are no accounts or database: certificate details live in the URL, and each shared link gets its own personalised social preview. Built with Astro and deployed on Vercel.",
-    problemStatement:
-      "Putting a label on things is awkward. A certificate worth sending to the group chat makes the question easier to ask, or lets you make the lack of an answer official, without signing up for anything.",
+    linkLabel: "Make a certificate",
+    tone: "#4a1f33",
     myRole: [
       "Product concept & scoping",
       "UI/UX design",
@@ -140,9 +344,40 @@ export const projects: ProjectDetail[] = [
       "Dynamic Open Graph image generation",
       "Analytics integration",
     ],
-    images: [
-      { url: "/projects/mi-amor.png", type: "desktop" },
-      { url: "/projects/mi-amor-mobile.png", type: "mobile" },
+    stack: ["Astro", "TypeScript", "Vercel"],
+    hero: {
+      shots: [
+        wide("mi-amor/home.jpg", 1900, 980, "Mi Amor home page asking So, what are we, with certificate options and a live preview", "mi-amor-sandy.vercel.app"),
+      ],
+      caption: "Choosing the paperwork, with the certificate updating live.",
+    },
+    story: [
+      {
+        heading: "The question",
+        body: [
+          "Putting a label on things is awkward. A certificate worth sending to the group chat makes the question easier to ask, or lets you make the lack of an answer official.",
+        ],
+      },
+      {
+        heading: "Three kinds of paperwork",
+        body: [
+          "Pick one, add two names, share it. Each type has its own colour, wording and status stamp.",
+        ],
+        figure: {
+          shots: [
+            phone("mi-amor/situationship.jpg", 750, 1688, "Situationship certificate for Alex and Sam, status complicated"),
+            phone("mi-amor/relationship.jpg", 750, 1688, "Relationship certificate for Alex and Sam, status together"),
+            phone("mi-amor/breakup.jpg", 750, 1688, "Breakup certificate for Alex and Sam, status over"),
+          ],
+          caption: "What the person receiving the link sees.",
+        },
+      },
+      {
+        heading: "Nothing to sign up for",
+        body: [
+          "There are no accounts and no database. The certificate lives in its URL, and each shared link renders its own social preview image on demand.",
+        ],
+      },
     ],
   },
   {
@@ -152,10 +387,8 @@ export const projects: ProjectDetail[] = [
       "A corporate website for a finance company to expand reach and simplify service access.",
     imageUrl: "/projects/firstStartup.png",
     link: "https://www.firststartup.in/",
-    projectOverview:
-      "First Startup is a professional financial services website built to help a finance company reach a broader audience. The platform presents services clearly, builds trust through structured content, and enables potential customers to easily understand and inquire about offerings.",
-    problemStatement:
-      "Financial services are often complex and difficult to understand online. A clear and structured digital presence is required to improve trust and accessibility.",
+    linkLabel: "Visit firststartup.in",
+    tone: "#552a2a",
     myRole: [
       "Stakeholder discussions",
       "User & market research",
@@ -163,9 +396,31 @@ export const projects: ProjectDetail[] = [
       "Design system creation",
       "UI/UX design",
     ],
-    images: [
-      { url: "/projects/firstStartup.png", type: "desktop" },
-      { url: "/projects/firstStartup2.png", type: "mobile" },
+    hero: {
+      shots: [
+        wide("firstStartup2.png", 1900, 965, "First Startup home page reading Register Your Startup in just 3 easy steps", "firststartup.in"),
+      ],
+      caption: "A home page that leads with registration.",
+    },
+    story: [
+      {
+        heading: "The problem",
+        body: [
+          "Company registration and compliance are confusing to read about online. The business needed a clear presence that earns trust and helps people ask for the right service.",
+        ],
+      },
+      {
+        heading: "Making enquiry easy",
+        body: [
+          "Prices are stated up front and the consultation form sits beside them. A short four-step strip explains what happens after you submit.",
+        ],
+        figure: {
+          shots: [
+            wide("firstStartup.png", 1897, 963, "Registration screen with prices for four company types beside a consultation form", "firststartup.in"),
+          ],
+          caption: "Prices and the consultation form on one screen.",
+        },
+      },
     ],
   },
   {
@@ -174,11 +429,8 @@ export const projects: ProjectDetail[] = [
     description:
       "A centralized notes repository for AKTU students to access subject-wise study material.",
     imageUrl: "/projects/notes.png",
-    link: "https://notes.kaizentechsociety.xyz/",
-    projectOverview:
-      "Kaizen Notes is an academic resource platform built for AKTU students to access organized notes and study materials across all subjects. The platform simplifies learning by offering structured, subject-wise content in one place.",
-    problemStatement:
-      "Students struggle to find reliable and organized study materials. A centralized platform is needed to improve accessibility and learning efficiency.",
+    link: "",
+    tone: "#141a40",
     myRole: [
       "User research (student feedback)",
       "Content structure planning",
@@ -186,39 +438,34 @@ export const projects: ProjectDetail[] = [
       "Design system creation",
       "UI/UX design",
     ],
-    images: [{ url: "/projects/notes.png", type: "desktop" }],
-  },
-  {
-    id: 5,
-    title: "Adlantic",
-    description:
-      "A professional landing page showcasing Adlantic’s services and brand identity.",
-    imageUrl: "/projects/adlantic.png",
-    link: "https://www.adlantic.in/",
-    projectOverview:
-      "Adlantic is a modern landing page designed to clearly communicate the company’s services, values, and expertise. The website focuses on strong branding, clean visuals, and clear calls-to-action to convert visitors into leads.",
-    problemStatement:
-      "Businesses need a strong and credible first impression online. A focused landing page helps communicate value and drive customer inquiries.",
-    myRole: [
-      "Brand research",
-      "Market research",
-      "Content structure planning",
-      "Design system creation",
-      "UI/UX design",
+    hero: {
+      shots: [wide("notes.png", 1919, 915, "Kaizen Notes home with study material cards for year one and year two")],
+      caption: "Material is chosen by year first.",
+    },
+    story: [
+      {
+        heading: "The problem",
+        body: [
+          "AKTU students struggle to find reliable, organised study material.",
+        ],
+      },
+      {
+        heading: "The structure",
+        body: [
+          "Notes are organised the way students already think about them: year, then subject. The path to a file stays short and predictable.",
+        ],
+      },
     ],
-    images: [{ url: "/projects/adlantic.png", type: "desktop" }],
   },
   {
     id: 6,
     title: "Playgamez",
     description:
-      "An e-commerce platform for gamers to buy gaming products and accessories.",
+      "A browser games site with a catalogue organised by category.",
     imageUrl: "/projects/playgamez.png",
     link: "https://playgamez.in/",
-    projectOverview:
-      "Playgamez is an e-commerce platform tailored specifically for gamers. It offers categorized products, detailed listings, and a smooth shopping experience designed around gaming accessories and peripherals.",
-    problemStatement:
-      "Generic e-commerce platforms do not cater well to niche gaming audiences. A focused platform improves product discovery and purchasing decisions.",
+    linkLabel: "Visit playgamez.in",
+    tone: "#2a1a5e",
     myRole: [
       "User research",
       "E-commerce UX planning",
@@ -226,60 +473,38 @@ export const projects: ProjectDetail[] = [
       "Design system creation",
       "UI/UX design",
     ],
-    images: [{ url: "/projects/playgamez.png", type: "desktop" }],
-  },
-  {
-    id: 7,
-    title: "Threads-backend",
-    description:
-      "A GraphQL-based backend for a social media platform similar to Threads/Twitter.",
-    imageUrl: "/projects/threads.png",
-    link: "https://github.com/krishkh/threads-backend-graphql",
-    projectOverview:
-      "Threads-backend is a scalable GraphQL backend built to support a social media application. It manages authentication, posts, user interactions, and data fetching through a flexible and well-structured API.",
-    problemStatement:
-      "Social media platforms require scalable and flexible APIs. A GraphQL-based backend simplifies data fetching and improves developer experience.",
-    myRole: [
-      "System architecture design",
-      "GraphQL schema design",
-      "API development",
-      "Database modeling",
-      "Backend development",
-      "Testing",
+    hero: {
+      shots: [wide("playgamez.png", 1918, 729, "PlayGamez welcome screen with three featured games", "playgamez.in")],
+      caption: "Featured games on the first screen.",
+    },
+    story: [
+      {
+        heading: "The problem",
+        body: [
+          "A large pile of casual games is hard to browse. People need to get from curious to playing in as few steps as possible.",
+        ],
+      },
+      {
+        heading: "Organised by category",
+        body: [
+          "The catalogue is split into categories with their own colours, so visitors can go straight to the kind of thing they came for.",
+        ],
+        figure: {
+          shots: [wide("playgamez/how-to-play.jpg", 1778, 1125, "How to play steps and newsletter sign-up", "playgamez.in")],
+          caption: "Browse, click and play, stated in three steps.",
+        },
+      },
     ],
-    images: [{ url: "/projects/threads.png", type: "desktop" }],
-  },
-  {
-    id: 8,
-    title: "Tic-Tac-Multi",
-    description: "A real-time multiplayer backend for a Tic-Tac-Toe game.",
-    imageUrl: "/projects/tic-tac-toe.png",
-    link: "https://github.com/krishkh/Tic-Tac-Multi",
-    projectOverview:
-      "Tic-Tac-Multi is a backend system that enables multiple players to play Tic-Tac-Toe simultaneously. It manages game sessions, player turns, and real-time synchronization for smooth multiplayer gameplay.",
-    problemStatement:
-      "Multiplayer games require accurate real-time state management. A backend is needed to handle multiple concurrent game sessions reliably.",
-    myRole: [
-      "System architecture",
-      "Game logic design",
-      "Real-time communication",
-      "Database design",
-      "Backend development",
-      "Testing",
-    ],
-    images: [{ url: "/projects/tic-tac-toe.png", type: "desktop" }],
   },
   {
     id: 9,
-    title: "bidding-portal",
+    title: "Bidding Portal",
     description:
       "A CRM system designed to streamline tender and bidding management.",
     imageUrl: "/projects/bidding-portal.png",
     link: "/projects/nda",
-    projectOverview:
-      "The bidding portal is a custom CRM built to help businesses manage tenders efficiently. It centralizes tender data, tracks bidding workflows, and improves visibility into ongoing and upcoming opportunities.",
-    problemStatement:
-      "Manual tender management is inefficient and error-prone. A centralized CRM is needed to manage bids, workflows, and decision-making effectively.",
+    linkLabel: "Why details are limited",
+    tone: "#54301f",
     myRole: [
       "Stakeholder interviews",
       "Business workflow analysis",
@@ -287,17 +512,27 @@ export const projects: ProjectDetail[] = [
       "Design system creation",
       "UI/UX design",
     ],
-    images: [{ url: "/projects/bidding-portal.png", type: "desktop" }],
+    hero: {
+      shots: [wide("bidding-portal.png", 1902, 998, "Admin dashboard with client, employee, bid and revenue totals, monthly bids chart and recent bids")],
+      caption: "The admin dashboard, shown with test data.",
+    },
+    story: [
+      {
+        heading: "The problem",
+        body: [
+          "Manual tender management is inefficient and error-prone, with bids, workflows and decisions hard to keep track of.",
+        ],
+      },
+      {
+        heading: "One place for every bid",
+        body: [
+          "The portal centralises tender data and tracks bidding workflows. Admins see clients, employees, monthly bids and revenue at a glance, along with who is getting bids approved.",
+        ],
+      },
+    ],
   },
 ];
 
 export function getProjectById(id: number): ProjectDetail | undefined {
   return projects.find((project) => project.id === id);
-}
-
-export function getProjectBySlug(slug: string): ProjectDetail | undefined {
-  return projects.find(
-    (project) =>
-      project.title.toLowerCase().replace(/\s+/g, "-") === slug.toLowerCase(),
-  );
 }

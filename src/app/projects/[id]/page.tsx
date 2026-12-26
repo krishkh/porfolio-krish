@@ -20,6 +20,16 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   return <ProjectDetailComponent project={project} />;
 }
 
+export async function generateMetadata({ params }: ProjectPageProps) {
+  const { id } = await params;
+  const project = getProjectById(parseInt(id));
+  if (!project) return {};
+  return {
+    title: `${project.title} | Krish Khanna`,
+    description: project.description,
+  };
+}
+
 // Generate static params for all projects
 export async function generateStaticParams() {
   return projects.map((project) => ({
